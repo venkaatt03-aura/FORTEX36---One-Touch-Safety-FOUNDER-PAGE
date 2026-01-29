@@ -1,0 +1,248 @@
+/* General Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.container {
+  max-width: 400px;
+  width: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  border-radius: 20px;
+  padding: 30px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+/* Header */
+header h1 {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  font-size: 14px;
+  opacity: 0.8;
+  margin-bottom: 30px;
+}
+
+/* Screen Management */
+.screen {
+  display: none;
+}
+
+.screen.active {
+  display: block;
+}
+
+/* Home Screen */
+.bracelet-visual {
+  margin: 30px 0;
+}
+
+.bracelet {
+  position: relative;
+  display: inline-block;
+}
+
+.bracelet-ring {
+  width: 180px;
+  height: 180px;
+  border: 8px solid #ddd;
+  border-radius: 50%;
+  position: relative;
+  margin: 0 auto;
+  background: #333;
+}
+
+.emergency-button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff4444, #cc0000);
+  border: none;
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.emergency-button:active {
+  transform: translate(-50%, -50%) scale(0.95);
+}
+
+.emergency-button.holding {
+  background: linear-gradient(135deg, #ff6666, #ff0000);
+}
+
+/* Progress Circle */
+.progress-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.progress-circle svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.progress-circle circle {
+  fill: none;
+  stroke: white;
+  stroke-width: 4;
+  stroke-dasharray: 283; /* 2*pi*r where r=45% of 140px approx */
+  stroke-dashoffset: 283;
+  transition: stroke-dashoffset 3s linear;
+}
+
+.progress-circle circle.filling {
+  stroke-dashoffset: 0;
+}
+
+/* Instructions */
+.instructions {
+  margin-top: 30px;
+}
+
+.instructions p {
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.instructions ul {
+  text-align: left;
+  margin-left: 20px;
+}
+
+.instructions li {
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+
+/* Alert Screen */
+#alert-screen h2 {
+  color: #ffaaaa;
+  margin-bottom: 20px;
+  font-size: 20px;
+}
+
+.alert-info {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 15px;
+  border-radius: 10px;
+  margin: 20px 0;
+  text-align: left;
+}
+
+.alert-info > div {
+  margin-bottom: 15px;
+}
+
+.alert-info p {
+  font-weight: bold;
+}
+
+#location-display {
+  color: #aaffaa;
+  font-weight: bold;
+}
+
+.location-coords {
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: normal;
+}
+
+.dispatch-info ul {
+  list-style: none;
+  padding: 0;
+}
+
+.dispatch-info li {
+  margin-bottom: 8px;
+  padding: 5px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 5px;
+}
+
+.emergency-contacts .contact-btn {
+  display: inline-block;
+  background: #28a745;
+  color: white;
+  padding: 10px 20px;
+  text-decoration: none;
+  border-radius: 5px;
+  margin: 10px 0;
+  font-weight: bold;
+}
+
+.emergency-contacts .note {
+  font-size: 14px;
+  opacity: 0.8;
+  margin-top: 15px;
+}
+
+/* Reset Button */
+.reset-btn {
+  background: #6c757d;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+  margin-top: 20px;
+  transition: background 0.2s;
+}
+
+.reset-btn:hover {
+  background: #5a6268;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .container {
+      padding: 20px;
+  }
+  
+  .bracelet-ring {
+      width: 150px;
+      height: 150px;
+  }
+  
+  .emergency-button {
+      width: 120px;
+      height: 120px;
+      font-size: 16px;
+  }
+}

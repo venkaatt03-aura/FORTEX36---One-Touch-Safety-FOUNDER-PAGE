@@ -1,0 +1,468 @@
+<<<<<<< HEAD
+=======
+
+>>>>>>> 4407dd849ab81691fa9189ccf5ad69ca30a1d5eb
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<<<<<<< HEAD
+    <title>OneTouchSafety v3.0 | Enterprise Emergency Response</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #0F172A;
+            --emergency: #DC2626;
+            --success: #059669;
+            --warning: #D97706;
+            --sidebar: 280px;
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #F8FAFC; 
+            color: var(--primary);
+            overflow: hidden;
+        }
+
+        /* Advanced UI Effects */
+        .glass { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.3); }
+        .sidebar-item-active { background: #1E293B; color: white; border-left: 4px solid var(--emergency); }
+        
+        .map-canvas {
+            background: #E2E8F0;
+            background-image: linear-gradient(#CBD5E1 1px, transparent 1px), linear-gradient(90deg, #CBD5E1 1px, transparent 1px);
+            background-size: 40px 40px;
+            position: relative;
+        }
+
+        .alert-card-critical {
+            animation: borderPulse 2s infinite;
+        }
+
+        @keyframes borderPulse {
+            0% { border-color: #DC2626; box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
+            70% { border-color: #F87171; box-shadow: 0 0 0 15px rgba(220, 38, 38, 0); }
+            100% { border-color: #DC2626; box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+
+        /* Scrollers */
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 10px; }
+
+        /* Animation Controllers */
+        .slide-up { animation: slideUp 0.5s ease-out forwards; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        .ping-slow { animation: ping 3s cubic-bezier(0, 0, 0.2, 1) infinite; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="h-[70px] glass fixed top-0 left-0 right-0 z-[100] border-b border-slate-200 px-8 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+            <div class="w-10 h-10 bg-slate-900 rounded-xl flex items-center justify-center rotate-3 shadow-xl">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+                <h1 class="text-xl font-black tracking-tighter uppercase leading-none">OneTouchSafety</h1>
+                <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Unified Defense Terminal</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-6">
+            <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-full border border-slate-200">
+                <select id="uiLang" onchange="applyLanguage()" class="bg-transparent text-[10px] font-black uppercase px-4 outline-none cursor-pointer">
+                    <option value="en">English (Global)</option>
+                    <option value="hi">हिन्दी (India)</option>
+                    <option value="te">తెలుగు (India)</option>
+                </select>
+            </div>
+            <div class="flex items-center gap-3 border-l pl-6 border-slate-200">
+                <div class="text-right">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase">System Integrity</p>
+                    <p class="text-xs font-black text-emerald-600">ENCRYPTED</p>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-slate-200 border-2 border-white shadow-sm overflow-hidden">
+                    <img src="https://ui-avatars.com/api/?name=Aditi&background=0F172A&color=fff" alt="User">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex h-screen pt-[70px]">
+        
+        <aside class="w-[280px] bg-white border-r border-slate-200 flex flex-col p-6 z-40">
+            <nav class="space-y-1 flex-1">
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4 px-4">Operations</p>
+                <button onclick="navTo('monitor')" id="nav-monitor" class="sidebar-item-active w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all group">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    <span class="text-sm font-bold">Live Monitor</span>
+                </button>
+                <button onclick="navTo('users')" id="nav-users" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-slate-500 hover:bg-slate-50 transition-all group">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    <span class="text-sm font-bold">User Registry</span>
+                </button>
+                <button onclick="navTo('analytics')" id="nav-analytics" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-slate-500 hover:bg-slate-50 transition-all group">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                    <span class="text-sm font-bold">Data Insights</span>
+                </button>
+            </nav>
+
+            <div class="p-4 bg-slate-900 rounded-3xl text-white">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="w-2 h-2 bg-red-500 rounded-full animate-ping"></span>
+                    <p class="text-[10px] font-black uppercase tracking-widest">Active Simulation</p>
+                </div>
+                <button onclick="triggerRandomPanic()" class="w-full py-3 bg-red-600 hover:bg-red-700 rounded-xl text-xs font-black uppercase transition-all shadow-lg shadow-red-500/20">
+                    Test Panic Signal
+                </button>
+            </div>
+        </aside>
+
+        <main class="flex-1 overflow-y-auto custom-scroll relative">
+            
+            <div id="view-monitor" class="slide-up p-8">
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <h2 id="l-monitor-title" class="text-3xl font-black tracking-tight text-slate-900 italic">Live Incident Terminal</h2>
+                        <p class="text-slate-500 text-sm">Real-time telemetry from registered OneTouch Shield units.</p>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="bg-white px-6 py-3 rounded-2xl border border-slate-200 text-center shadow-sm">
+                            <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Alerts (24h)</p>
+                            <p class="text-xl font-black text-slate-800">142</p>
+                        </div>
+                        <div class="bg-white px-6 py-3 rounded-2xl border border-slate-200 text-center shadow-sm">
+                            <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Saved Lives</p>
+                            <p class="text-xl font-black text-emerald-600">38</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-12 gap-6">
+                    <div class="col-span-12 lg:col-span-8">
+                        <div class="map-canvas h-[650px] rounded-[3rem] border-4 border-white shadow-2xl overflow-hidden group">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/40 to-transparent pointer-events-none"></div>
+                            
+                            <div id="map-markers-container"></div>
+
+                            <div class="absolute bottom-10 left-10 flex gap-4">
+                                <div class="bg-slate-900/90 backdrop-blur-xl p-5 rounded-3xl border border-slate-700 text-white min-w-[250px]">
+                                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Target Status</p>
+                                    <h4 id="active-user-name" class="text-lg font-black tracking-tighter uppercase">No Active Signal</h4>
+                                    <p id="active-user-loc" class="text-xs text-slate-400 font-medium mt-1">System standby mode...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-span-12 lg:col-span-4 space-y-4">
+                        <div class="bg-white h-full rounded-[3rem] border border-slate-200 flex flex-col overflow-hidden shadow-sm">
+                            <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                                <h3 class="text-sm font-black uppercase tracking-widest">SOS Notifications</h3>
+                                <span class="w-3 h-3 bg-red-600 rounded-full animate-pulse"></span>
+                            </div>
+                            <div id="incident-feed" class="flex-1 overflow-y-auto p-6 space-y-4 custom-scroll">
+                                <div class="text-center py-20 opacity-30">
+                                    <svg class="mx-auto mb-4" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                    <p class="text-xs font-bold uppercase tracking-widest">Monitoring Airwaves...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-users" class="hidden slide-up p-8">
+                <h2 class="text-3xl font-black tracking-tight text-slate-900 mb-8 uppercase">User Registry</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="user-grid">
+                    </div>
+            </div>
+
+            <div id="view-analytics" class="hidden slide-up p-8 text-center">
+                <h2 class="text-3xl font-black tracking-tight text-slate-900 mb-8 uppercase italic">System Analytics</h2>
+                <div class="max-w-4xl mx-auto bg-white p-10 rounded-[3rem] border border-slate-200">
+                    <canvas id="sosAnalyticsChart" height="150"></canvas>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <div class="fixed bottom-10 right-10 z-[200]">
+        <div id="ai-panel" class="hidden w-[400px] h-[550px] bg-white rounded-[2.5rem] shadow-2xl border border-slate-200 flex flex-col overflow-hidden transition-all duration-300 transform translate-y-10 opacity-0">
+            <div class="bg-slate-900 p-6 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-red-600 rounded-2xl flex items-center justify-center">
+                        <svg width="20" height="20" fill="white" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm0 18a8 8 0 118-8 8 8 0 01-8 8z"/></svg>
+                    </div>
+                    <div>
+                        <h4 class="font-black text-sm tracking-tight uppercase">Shield Guardian AI</h4>
+                        <p class="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Active Protection</p>
+                    </div>
+                </div>
+                <button onclick="toggleAI()" class="hover:text-red-500 transition">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div id="ai-chat-body" class="flex-1 overflow-y-auto p-6 space-y-4 bg-slate-50 custom-scroll">
+                <div class="bg-white p-4 rounded-3xl rounded-tl-none border border-slate-200 text-xs font-medium text-slate-600 shadow-sm leading-relaxed">
+                    System initialized. Monitoring registered users: <span class="font-black text-red-600 uppercase">Aditi, Hasini, Niharika, Sravani, Suvarshitha</span>. How can I assist with safety protocols?
+                </div>
+            </div>
+            <div class="p-4 bg-white border-t border-slate-100 grid grid-cols-2 gap-2">
+                <button onclick="aiResponse('status')" class="p-3 text-[10px] font-black uppercase text-slate-500 border border-slate-200 rounded-2xl hover:bg-slate-50 transition">System Status</button>
+                <button onclick="aiResponse('users')" class="p-3 text-[10px] font-black uppercase text-slate-500 border border-slate-200 rounded-2xl hover:bg-slate-50 transition">User List</button>
+                <button onclick="aiResponse('privacy')" class="p-3 text-[10px] font-black uppercase text-slate-500 border border-slate-200 rounded-2xl hover:bg-slate-50 transition">Encryption</button>
+                <button onclick="aiResponse('sos')" class="p-3 text-[10px] font-black uppercase text-red-600 bg-red-50 border border-red-100 rounded-2xl hover:bg-red-100 transition">Test SOS</button>
+            </div>
+        </div>
+
+        <button onclick="toggleAI()" class="w-16 h-16 bg-slate-900 text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all border-4 border-white group relative">
+            <span class="absolute inset-0 bg-red-600 rounded-full scale-0 group-hover:scale-100 opacity-0 group-hover:opacity-20 transition-all duration-500"></span>
+            <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" class="relative z-10"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </button>
+    </div>
+
+    <div id="toaster" class="fixed top-10 left-1/2 -translate-x-1/2 z-[200] space-y-2 pointer-events-none"></div>
+
+    <script>
+        // --- CENTRAL DATABASE ---
+        const USERS = [
+            { id: "OTS-001", name: "Aditi", age: 22, gender: "Female", device: "SHIELD-PRO-V1", battery: "92%", lastLoc: "Madhapur, Hyderabad", blood: "O+", status: "Online" },
+            { id: "OTS-002", name: "Hasini", age: 21, gender: "Female", device: "SHIELD-LITE-X", battery: "76%", lastLoc: "Banjara Hills, Hyderabad", blood: "A+", status: "Online" },
+            { id: "OTS-003", name: "Niharika", age: 23, gender: "Female", device: "SHIELD-PRO-V1", battery: "84%", lastLoc: "Gachibowli, Hyderabad", blood: "B+", status: "Online" },
+            { id: "OTS-004", name: "Sravani", age: 20, gender: "Female", device: "SHIELD-PRO-V1", battery: "98%", lastLoc: "Kukatpally, Hyderabad", blood: "AB+", status: "Online" },
+            { id: "OTS-005", name: "Suvarshitha", age: 22, gender: "Female", device: "SHIELD-MAX-V2", battery: "65%", lastLoc: "Secunderabad", blood: "O-", status: "Online" }
+        ];
+
+        const LANGS = {
+            en: { title: "Live Incident Terminal", sos: "Notify Police", ems: "Notify EMS", panic: "Panic Button Pressed", forced: "Forced Bracelet Removal" },
+            hi: { title: "लाइव घटना टर्मिनल", sos: "पुलिस को बुलाएं", ems: "एम्बुलेंस बुलाएं", panic: "आतंक बटन दबाया गया", forced: "जबरन कंगन हटाना" },
+            te: { title: "లైవ్ ఇన్సిడెంట్ టెర్మినల్", sos: "పోలీసులకు సమాచారం", ems: "అంబులెన్స్ పిలవండి", panic: "పానిక్ బటన్ నొక్కబడింది", forced: "బలవంతంగా బ్రాస్లెట్ తొలగింపు" }
+        };
+
+        // --- NAVIGATION CONTROLLER ---
+        function navTo(view) {
+            ['monitor', 'users', 'analytics'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+                document.getElementById(`nav-${v}`).className = "w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-slate-500 hover:bg-slate-50 transition-all group";
+            });
+            document.getElementById(`view-${view}`).classList.remove('hidden');
+            document.getElementById(`nav-${view}`).className = "sidebar-item-active w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all group";
+            
+            if(view === 'analytics') initChart();
+        }
+
+        // --- UI RENDERERS ---
+        function renderUserGrid() {
+            const grid = document.getElementById('user-grid');
+            grid.innerHTML = USERS.map(u => `
+                <div class="bg-white p-6 rounded-[2.5rem] border border-slate-200 shadow-sm hover:shadow-xl transition-all">
+                    <div class="flex items-center gap-4 mb-6">
+                        <img src="https://ui-avatars.com/api/?name=${u.name}&background=random&color=fff" class="w-14 h-14 rounded-2xl">
+                        <div>
+                            <h4 class="font-black text-slate-900">${u.name.toUpperCase()}</h4>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">${u.id}</p>
+                        </div>
+                    </div>
+                    <div class="space-y-3 mb-6">
+                        <div class="flex justify-between text-xs font-bold"> <span class="text-slate-400">STATUS</span> <span class="text-emerald-500 tracking-tighter uppercase">${u.status}</span> </div>
+                        <div class="flex justify-between text-xs font-bold"> <span class="text-slate-400">BATTERY</span> <span class="text-slate-900">${u.battery}</span> </div>
+                        <div class="flex justify-between text-xs font-bold"> <span class="text-slate-400">BLOOD TYPE</span> <span class="text-red-500">${u.blood}</span> </div>
+                    </div>
+                    <button class="w-full py-3 bg-slate-100 hover:bg-slate-200 rounded-xl text-[10px] font-black uppercase transition-all">View Full Profile</button>
+                </div>
+            `).join('');
+        }
+
+        // --- SIMULATION ENGINE ---
+        function triggerRandomPanic() {
+            const victim = USERS[Math.floor(Math.random() * USERS.length)];
+            const types = ['panic', 'forced'];
+            const trigger = types[Math.floor(Math.random() * 2)];
+            const lang = document.getElementById('uiLang').value;
+            
+            const alertHtml = `
+                <div class="bg-white p-5 rounded-[2rem] border-l-4 border-red-600 shadow-2xl slide-up alert-card-critical mb-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="px-3 py-1 bg-red-50 text-red-600 text-[10px] font-black rounded-full uppercase italic">${LANGS[lang][trigger]}</span>
+                        <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Just Now</span>
+                    </div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <img src="https://ui-avatars.com/api/?name=${victim.name}&background=0F172A&color=fff" class="w-10 h-10 rounded-xl">
+                        <div>
+                            <h5 class="font-black text-slate-900 text-sm tracking-tighter uppercase">${victim.name}</h5>
+                            <p class="text-[10px] text-slate-500 font-bold">${victim.lastLoc}</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="dispatch('Police', '${victim.name}')" class="py-2.5 bg-red-600 text-white text-[9px] font-black rounded-xl uppercase hover:bg-red-700 transition">${LANGS[lang].sos}</button>
+                        <button onclick="dispatch('EMS', '${victim.name}')" class="py-2.5 bg-slate-900 text-white text-[9px] font-black rounded-xl uppercase hover:bg-black transition">${LANGS[lang].ems}</button>
+                    </div>
+                </div>
+            `;
+            
+            const feed = document.getElementById('incident-feed');
+            if(feed.innerText.includes('Monitoring')) feed.innerHTML = "";
+            feed.insertAdjacentHTML('afterbegin', alertHtml);
+
+            // Update Map
+            document.getElementById('active-user-name').innerText = victim.name;
+            document.getElementById('active-user-loc').innerText = `CRITICAL ALERT: ${victim.lastLoc}`;
+            
+            // Marker
+            const marker = document.getElementById('map-markers-container');
+            const x = Math.random() * 80 + 10;
+            const y = Math.random() * 80 + 10;
+            marker.innerHTML = `
+                <div class="absolute group" style="top:${y}%; left:${x}%;">
+                    <div class="w-10 h-10 bg-red-600 rounded-2xl flex items-center justify-center text-white shadow-2xl alert-card-critical cursor-pointer relative z-10">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+                    </div>
+                    <div class="absolute -inset-8 bg-red-500/20 rounded-full ping-slow"></div>
+                </div>
+            `;
+
+            spawnToast(`CRITICAL: SOS received from ${victim.name}`);
+        }
+
+        // --- UTILS ---
+        function spawnToast(msg) {
+            const t = document.getElementById('toaster');
+            const el = document.createElement('div');
+            el.className = "bg-slate-900 text-white px-6 py-3 rounded-full text-xs font-black uppercase tracking-widest shadow-2xl border border-slate-700 fade-in slide-up pointer-events-auto";
+            el.innerText = msg;
+            t.appendChild(el);
+            setTimeout(() => el.remove(), 4000);
+        }
+
+        function toggleAI() {
+            const ai = document.getElementById('ai-panel');
+            if(ai.classList.contains('hidden')) {
+                ai.classList.remove('hidden');
+                setTimeout(() => { ai.style.opacity = "1"; ai.style.transform = "translateY(0)"; }, 10);
+            } else {
+                ai.style.opacity = "0"; ai.style.transform = "translateY(20px)";
+                setTimeout(() => ai.classList.add('hidden'), 300);
+            }
+        }
+
+        function aiResponse(type) {
+            const body = document.getElementById('ai-chat-body');
+            let query = "";
+            let reply = "";
+
+            if(type === 'sos') { query = "FORCE SOS TEST"; reply = "Initiating handshake with Hyderabad Police Department. Signal strength 98%. Ready for emergency dispatch."; }
+            if(type === 'users') { query = "List Users"; reply = "Authenticated Users: Aditi, Hasini, Niharika, Sravani, Suvarshitha. All devices heartbeats active."; }
+            if(type === 'status') { query = "Hardware Status"; reply = "All OneTouch Shield units reporting optimal battery (>60%) and AES-256 encryption status."; }
+            
+            body.innerHTML += `<div class="bg-slate-900 text-white p-3 rounded-3xl rounded-tr-none text-[10px] font-bold self-end ml-10">${query}</div>`;
+            setTimeout(() => {
+                body.innerHTML += `<div class="bg-white p-4 rounded-3xl rounded-tl-none border border-slate-200 text-xs font-medium text-slate-600 shadow-sm">${reply}</div>`;
+                body.scrollTop = body.scrollHeight;
+            }, 600);
+        }
+
+        function dispatch(unit, name) {
+            spawnToast(`DISPATCH SUCCESS: ${unit} sent to ${name}`);
+        }
+
+        function applyLanguage() {
+            const lang = document.getElementById('uiLang').value;
+            document.getElementById('l-monitor-title').innerText = LANGS[lang].title;
+            spawnToast("Language Updated");
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('sosAnalyticsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Aditi', 'Hasini', 'Niharika', 'Sravani', 'Suvarshitha'],
+                    datasets: [{
+                        label: 'Successful Safety Triggers',
+                        data: [12, 5, 8, 15, 3],
+                        backgroundColor: '#DC2626',
+                        borderRadius: 15
+                    }]
+                },
+                options: { plugins: { legend: { display: false } } }
+            });
+        }
+
+        window.onload = () => {
+            renderUserGrid();
+            triggerRandomPanic();
+        };
+    </script>
+=======
+    <title>Emergency Alert Bracelet</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Emergency Alert System</h1>
+            <p class="subtitle">Press and hold the button for 2-3 seconds to activate emergency response</p>
+        </header>
+        
+        <div id="home-screen" class="screen active">
+            <div class="bracelet-visual">
+                <div class="bracelet">
+                    <div class="bracelet-ring"></div>
+                    <button id="emergency-btn" class="emergency-button">
+                        EMERGENCY
+                        <div class="progress-circle">
+                            <svg>
+                                <circle cx="50%" cy="50%" r="45%"></circle>
+                            </svg>
+                        </div>
+                    </button>
+                </div>
+            </div>
+            <div class="instructions">
+                <p><strong>Instructions:</strong></p>
+                <ul>
+                    <li>Place your finger on the EMERGENCY button</li>
+                    <li>Hold for 2-3 seconds until activation</li>
+                    <li>Your location will be shared with emergency services</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div id="alert-screen" class="screen">
+            <h2>EMERGENCY ALERT ACTIVATED</h2>
+            <div class="alert-info">
+                <div class="location-info">
+                    <p><strong>Your Location:</strong></p>
+                    <div id="location-display">Getting location...</div>
+                    <p class="location-coords" id="location-coords"></p>
+                </div>
+                <div class="dispatch-info">
+                    <p><strong>Dispatch Status:</strong></p>
+                    <ul>
+                        <li>🚔 Nearest Police Station: <span id="police-station">Locating...</span></li>
+                        <li>🚑 Nearest Hospital: <span id="hospital">Locating...</span></li>
+                    </ul>
+                </div>
+                <div class="emergency-contacts">
+                    <p><strong>Immediate Actions:</strong></p>
+                    <a href="tel:911" class="contact-btn">Call Emergency (911)</a>
+                    <p class="note">Stay calm. Help is on the way. Do not move if injured.</p>
+                </div>
+            </div>
+            <button id="reset-btn" class="reset-btn">Reset & Return Home</button>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+>>>>>>> 4407dd849ab81691fa9189ccf5ad69ca30a1d5eb
+</body>
+</html>
